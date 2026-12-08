@@ -4,7 +4,7 @@
 // tras la primera visita. Sube CACHE_VERSION al publicar.
 // ============================================================
 
-const CACHE_VERSION = 'popp-v1.2.0';
+const CACHE_VERSION = 'popp-v1.2.1';
 
 const APP_SHELL = [
   './',
@@ -29,9 +29,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
+  // Se añade ?v= para saltar cachés intermedias (CDN de Pages) durante la
+  // instalación; las peticiones normales se resuelven con ignoreSearch.
+  const precache = APP_SHELL.map((url) => `${url}${url.includes('?') ? '&' : '?'}v=${CACHE_VERSION}`);
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(precache))
       .then(() => self.skipWaiting()),
   );
 });
@@ -63,7 +66,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => {
-          if (req.mode === 'navigate') return caches.match('./index.html');
+          if (req.mode === 'navigate') return caches.match('./index.html', { ignoreSearch: true });
           return new Response('', { status: 504, statusText: 'Offline' });
         });
     }),
