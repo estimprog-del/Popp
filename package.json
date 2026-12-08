@@ -10,5 +10,10 @@
     "icons": "node tools/generate-icons.mjs"
   },
   "author": "estimprog",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/estimprog-del/Popp.git"
+  },
+  "homepage": "https://estimprog-del.github.io/Popp/"
 }
