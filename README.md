@@ -7,6 +7,10 @@
 
 Hecho con HTML5, CSS3 y JavaScript moderno (ES Modules), **sin dependencias externas**: todos los gráficos, fondos, iconos y sonidos se generan por código (Canvas, SVG y Web Audio API).
 
+## 🌐 Demo
+
+**Juega ahora: [https://estimprog-del.github.io/Popp/](https://estimprog-del.github.io/Popp/)**
+
 ---
 
 ## ✨ Características
