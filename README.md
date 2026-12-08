@@ -54,6 +54,7 @@ Hecho con HTML5, CSS3 y JavaScript moderno (ES Modules), **sin dependencias exte
 - Botón “Instalar app” cuando el navegador lo permite.
 
 ### Privacidad y publicidad
+- **Contador de visitas anónimo** con [Abacus](https://abacus.jasoncameron.dev): sin cookies ni identificadores, solo suma visitas y muestra el total.
 - Banner de consentimiento RGPD con **Aceptar todas / Solo esenciales / Configurar**.
 - Política de privacidad y cookies integrada.
 - Espacios publicitarios **solo** en inicio, Game Over y resumen de nivel (nunca durante el gameplay).
@@ -144,6 +145,7 @@ Popp/
 │   ├── audio.js               # Sintetizador + secuenciador chiptune
 │   ├── input.js               # Teclado y multitouch
 │   ├── ui.js                  # Menús, ajustes, HUD, RGPD, AdSense
+│   ├── visits.js              # Contador anónimo de visitas (Abacus)
 │   ├── i18n.js                # Diccionarios ES/EN y traducción del DOM
 │   ├── haptics.js             # Vibración móvil (Vibration API)
 │   ├── sharecard.js           # Tarjeta de puntuación PNG para compartir
@@ -227,8 +229,18 @@ El juego **nunca** muestra publicidad durante el gameplay. Los contenedores est�
 
 - **Responsable:** estimprog · [estimprog@gmail.com](mailto:estimprog@gmail.com).
 - No hay registro ni datos enviados a servidores propios: ajustes, récord y consentimiento viven en `localStorage`.
+- Contador de visitas anónimo (Abacus): sin cookies ni identificadores; la marca de sesión vive en `sessionStorage` y se borra al cerrar la pestaña.
 - La publicidad personalizada solo se carga con consentimiento explícito; se puede retirar desde el modal de Privacidad.
 - La política completa (finalidades, base legal, derechos, cookies de Google, AEPD) está integrada en la app.
+
+### Contador de visitas
+
+`js/visits.js` usa la API de Abacus (`https://abacus.jasoncameron.dev`) para mostrar el número de visitas en la pantalla de inicio:
+
+- Namespace `estimprog-del.github.io` y clave `popp-visits` (constantes al principio del módulo).
+- Una visita se suma como máximo **una vez por sesión de pestaña** (marca en `sessionStorage`).
+- En `localhost` y hosts similares solo se consulta el total (`/get`), nunca se suma, para no ensuciar el contador real.
+- Si la red, el servicio o la respuesta fallan, el contador permanece oculto: el juego no se ve afectado y sigue funcionando offline.
 
 ---
 

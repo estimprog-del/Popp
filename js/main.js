@@ -9,6 +9,7 @@ import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { Game } from './game.js';
 import { UI } from './ui.js';
+import { initVisitCounter } from './visits.js';
 import { registerServiceWorker } from './pwa.js';
 
 const settings = loadSettings();
@@ -43,6 +44,7 @@ input.attach({
 }, document.getElementById('game'), W);
 
 ui.init();
+initVisitCounter();
 registerServiceWorker();
 
 // Escalado responsive del campo de juego

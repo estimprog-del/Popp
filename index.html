@@ -71,6 +71,12 @@
           <a href="mailto:estimprog@gmail.com">Contacto</a>
           <span class="sep" aria-hidden="true">·</span>
           <button class="link-btn" type="button" data-open-privacy>Privacidad y cookies</button>
+          <span class="sep" aria-hidden="true">·</span>
+          <span id="visit-counter" class="visit-counter hidden" title="Contador anónimo de visitas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-4.9 0-9 4.3-10 7 1 2.7 5.1 7 10 7s9-4.3 10-7c-1-2.7-5.1-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+            <strong id="visit-count">0</strong>
+            <span data-i18n="home.visits">visitas</span>
+          </span>
         </div>
 
         <!-- Espacio publicitario: SOLO fuera del gameplay -->
@@ -342,7 +348,11 @@
           <ul>
             <li><strong>Almacenamiento local (localStorage):</strong> puntuación máxima, ajustes visuales y de audio, dificultad, preferencias de controles y tu decisión sobre el consentimiento. No son datos personales identificables y puedes borrarlos cuando quieras desde Ajustes → Borrar récords o limpiando los datos del sitio.</li>
             <li><strong>Service Worker:</strong> guarda en caché los archivos del juego para que funcione sin conexión.</li>
+            <li><strong>Almacenamiento de sesión (sessionStorage):</strong> una marca para no contar dos veces la misma visita al recargar. Se borra al cerrar la pestaña.</li>
           </ul>
+
+          <h3>Contador de visitas</h3>
+          <p>Mostramos el número de visitas con <a href="https://abacus.jasoncameron.dev/" target="_blank" rel="noopener noreferrer">Abacus</a>, un contador sin cookies ni identificadores: solo se envía una petición que suma uno y devuelve el total, sin guardar nada sobre ti. Como en cualquier petición web, el servicio ve tu dirección IP, pero no se usa para identificarte ni para crear perfiles.</p>
 
           <h3>Cookies y publicidad</h3>
           <p>No usamos cookies propias de seguimiento. En el espacio publicitario pueden mostrarse anuncios de Google AdSense <em>solo si aceptas</em> la publicidad y la región lo permite. Google y sus socios pueden usar cookies o identificadores para personalizar y medir anuncios. Si eliges «Solo esenciales», no se carga ningún script publicitario de terceros.</p>
@@ -352,10 +362,10 @@
           </ul>
 
           <h3>Base legal y finalidad</h3>
-          <p>El consentimiento (art. 6.1.a RGPD) para publicidad no esencial; el interés legítimo en mantener el juego operativo y seguro para el almacenamiento técnico estrictamente necesario.</p>
+          <p>El consentimiento (art. 6.1.a RGPD) para publicidad no esencial; el interés legítimo en mantener el juego operativo y seguro para el almacenamiento técnico estrictamente necesario y en medir las visitas de forma agregada y anónima.</p>
 
           <h3>Enlaces externos</h3>
-          <p>La web del desarrollador y los enlaces a Google abren sitios de terceros con sus propias políticas de privacidad.</p>
+          <p>La web del desarrollador, Abacus y los enlaces a Google abren sitios de terceros con sus propias políticas de privacidad.</p>
 
           <h3>Tus derechos</h3>
           <p>Puedes acceder, rectificar, suprimir, limitar u oponerte al tratamiento, y retirar el consentimiento en cualquier momento desde esta misma pantalla o borrando los datos del sitio. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>

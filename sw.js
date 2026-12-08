@@ -4,7 +4,7 @@
 // tras la primera visita. Sube CACHE_VERSION al publicar.
 // ============================================================
 
-const CACHE_VERSION = 'popp-v1.3.0';
+const CACHE_VERSION = 'popp-v1.3.1';
 
 const APP_SHELL = [
   './',
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './js/levels.js',
   './js/game.js',
   './js/ui.js',
+  './js/visits.js',
   './js/pwa.js',
   './js/haptics.js',
   './js/i18n.js',

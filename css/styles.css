@@ -294,6 +294,17 @@ body[data-theme="retro"] .btn-primary { box-shadow: 3px 3px 0 #3b0d20, 0 0 22px 
 .home-links a { color: var(--muted); }
 .home-links a:hover { color: var(--accent-2); }
 .home-links .sep { opacity: .5; }
+.visit-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.visit-counter svg { width: 13px; height: 13px; fill: currentColor; opacity: .75; }
+.visit-counter strong { color: var(--accent-2); font-weight: 700; }
 .link-btn {
   color: var(--muted);
   font-size: inherit;

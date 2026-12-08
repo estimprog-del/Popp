@@ -17,6 +17,7 @@ const ES = {
   'home.developedBy': 'Desarrollado por',
   'home.contact': 'Contacto',
   'home.privacy': 'Privacidad y cookies',
+  'home.visits': 'visitas',
   'ad.label': 'Publicidad',
   'ad.space': 'Espacio publicitario',
   'aria.mute': 'Silenciar audio',
@@ -143,7 +144,10 @@ const ES = {
 <ul>
 <li><strong>Almacenamiento local (localStorage):</strong> puntuación máxima, ajustes visuales y de audio, dificultad, preferencias de controles, idioma y tu decisión sobre el consentimiento. No son datos personales identificables y puedes borrarlos cuando quieras desde Ajustes → Borrar récords o limpiando los datos del sitio.</li>
 <li><strong>Service Worker:</strong> guarda en caché los archivos del juego para que funcione sin conexión.</li>
+<li><strong>Almacenamiento de sesión (sessionStorage):</strong> una marca para no contar dos veces la misma visita al recargar. Se borra al cerrar la pestaña.</li>
 </ul>
+<h3>Contador de visitas</h3>
+<p>Mostramos el número de visitas con <a href="https://abacus.jasoncameron.dev/" target="_blank" rel="noopener noreferrer">Abacus</a>, un contador sin cookies ni identificadores: solo se envía una petición que suma uno y devuelve el total, sin guardar nada sobre ti. Como en cualquier petición web, el servicio ve tu dirección IP, pero no se usa para identificarte ni para crear perfiles.</p>
 <h3>Cookies y publicidad</h3>
 <p>No usamos cookies propias de seguimiento. En el espacio publicitario pueden mostrarse anuncios de Google AdSense <em>solo si aceptas</em> la publicidad y la región lo permite. Google y sus socios pueden usar cookies o identificadores para personalizar y medir anuncios. Si eliges «Solo esenciales», no se carga ningún script publicitario de terceros.</p>
 <ul>
@@ -151,9 +155,9 @@ const ES = {
 <li>Gestiona tus preferencias de anuncios en <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">myadcenter.google.com</a>.</li>
 </ul>
 <h3>Base legal y finalidad</h3>
-<p>El consentimiento (art. 6.1.a RGPD) para publicidad no esencial; el interés legítimo en mantener el juego operativo y seguro para el almacenamiento técnico estrictamente necesario.</p>
+<p>El consentimiento (art. 6.1.a RGPD) para publicidad no esencial; el interés legítimo en mantener el juego operativo y seguro para el almacenamiento técnico estrictamente necesario y en medir las visitas de forma agregada y anónima.</p>
 <h3>Enlaces externos</h3>
-<p>La web del desarrollador y los enlaces a Google abren sitios de terceros con sus propias políticas de privacidad.</p>
+<p>La web del desarrollador, Abacus y los enlaces a Google abren sitios de terceros con sus propias políticas de privacidad.</p>
 <h3>Tus derechos</h3>
 <p>Puedes acceder, rectificar, suprimir, limitar u oponerte al tratamiento, y retirar el consentimiento en cualquier momento desde esta misma pantalla o borrando los datos del sitio. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
 <h3>Menores</h3>
@@ -227,6 +231,7 @@ const EN = {
   'home.developedBy': 'Made by',
   'home.contact': 'Contact',
   'home.privacy': 'Privacy & cookies',
+  'home.visits': 'visits',
   'ad.label': 'Advertising',
   'ad.space': 'Ad space',
   'aria.mute': 'Mute audio',
@@ -353,7 +358,10 @@ const EN = {
 <ul>
 <li><strong>Local storage (localStorage):</strong> high score, visual and audio settings, difficulty, control preferences, language and your consent choice. This is not personally identifiable data, and you can erase it anytime from Settings → Clear records or by clearing the site data.</li>
 <li><strong>Service Worker:</strong> caches the game files so it works offline.</li>
+<li><strong>Session storage (sessionStorage):</strong> a flag so the same visit is not counted twice on reload. It is erased when you close the tab.</li>
 </ul>
+<h3>Visit counter</h3>
+<p>We show the number of visits with <a href="https://abacus.jasoncameron.dev/" target="_blank" rel="noopener noreferrer">Abacus</a>, a counter with no cookies or identifiers: it only receives a request that adds one and returns the total, storing nothing about you. As with any web request, the service sees your IP address, but it is not used to identify you or build profiles.</p>
 <h3>Cookies and advertising</h3>
 <p>We do not use our own tracking cookies. The ad space may show Google AdSense ads <em>only if you accept</em> advertising and your region allows it. Google and its partners may use cookies or identifiers to personalize and measure ads. If you choose "Essentials only", no third-party advertising script is loaded.</p>
 <ul>
@@ -361,9 +369,9 @@ const EN = {
 <li>Manage your ad preferences at <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">myadcenter.google.com</a>.</li>
 </ul>
 <h3>Legal basis and purpose</h3>
-<p>Consent (Art. 6.1.a GDPR) for non-essential advertising; legitimate interest in keeping the game secure and running for strictly necessary technical storage.</p>
+<p>Consent (Art. 6.1.a GDPR) for non-essential advertising; legitimate interest in keeping the game secure and running for strictly necessary technical storage and in measuring visits in an aggregate, anonymous way.</p>
 <h3>External links</h3>
-<p>The developer's website and Google links open third-party sites with their own privacy policies.</p>
+<p>The developer's website, Abacus and Google links open third-party sites with their own privacy policies.</p>
 <h3>Your rights</h3>
 <p>You may access, rectify, erase, restrict or object to processing, and withdraw consent at any time from this screen or by clearing the site data. You may also lodge a complaint with the Spanish Data Protection Agency (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
 <h3>Minors</h3>
