@@ -223,8 +223,12 @@ export class Game {
     if (this.player.recoil > 0) this.player.recoil -= dt;
     this.shake = Math.max(0, this.shake - dt * 46);
 
-    // Jugador
-    const dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    // Jugador: teclado/botones o arrastre del dedo sobre el campo
+    let dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (dir === 0 && this.input.dragX != null) {
+      const delta = this.input.dragX - this.player.x;
+      if (Math.abs(delta) > 5) dir = Math.max(-1, Math.min(1, delta / 55));
+    }
     if (dir !== 0) {
       this.player.x = clamp(
         this.player.x + dir * PLAYER.speed * dt,

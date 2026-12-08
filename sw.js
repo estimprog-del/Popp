@@ -4,7 +4,7 @@
 // tras la primera visita. Sube CACHE_VERSION al publicar.
 // ============================================================
 
-const CACHE_VERSION = 'popp-v1.1.0';
+const CACHE_VERSION = 'popp-v1.2.0';
 
 const APP_SHELL = [
   './',

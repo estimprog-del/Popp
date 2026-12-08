@@ -3,6 +3,7 @@
 // ============================================================
 
 import { loadSettings } from './storage.js';
+import { W } from './config.js';
 import { AudioEngine } from './audio.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
@@ -39,7 +40,7 @@ input.attach({
   left: document.querySelector('[data-touch="left"]'),
   right: document.querySelector('[data-touch="right"]'),
   fire: document.querySelector('[data-touch="fire"]'),
-});
+}, document.getElementById('game'), W);
 
 ui.init();
 registerServiceWorker();

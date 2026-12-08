@@ -20,11 +20,15 @@ export class Input {
     this.keys = new Set();
     this.touchEls = {};
     this.touchPointers = { left: new Set(), right: new Set(), fire: new Set() };
+    this.dragPointer = null;
+    this.dragX = null;
+    this._dragSurface = null;
+    this._fieldWidth = 720;
     this._bound = false;
     this._gestureFired = false;
   }
 
-  attach(touchElements = {}) {
+  attach(touchElements = {}, dragSurface = null, fieldWidth = 720) {
     if (this._bound) return;
     this._bound = true;
     this.touchEls = touchElements || {};
@@ -41,6 +45,8 @@ export class Input {
       el.addEventListener('lostpointercapture', (e) => this._onTouchEnd(name, el, e));
       el.addEventListener('contextmenu', (e) => e.preventDefault());
     }
+
+    if (dragSurface) this._attachDrag(dragSurface, fieldWidth);
 
     const gesture = () => {
       if (this._gestureFired) return;
@@ -81,6 +87,45 @@ export class Input {
 
   _onBlur = () => this.reset();
 
+  // ---------- Arrastre sobre el campo de juego (táctil) ----------
+  _attachDrag(surface, fieldWidth) {
+    this._dragSurface = surface;
+    this._fieldWidth = fieldWidth;
+    surface.addEventListener('pointerdown', this._onDragStart);
+    surface.addEventListener('pointermove', this._onDragMove);
+    surface.addEventListener('pointerup', this._onDragEnd);
+    surface.addEventListener('pointercancel', this._onDragEnd);
+    surface.addEventListener('lostpointercapture', this._onDragEnd);
+  }
+
+  _onDragStart = (e) => {
+    if (e.pointerType === 'mouse') return; // el ratón no mueve al jugador
+    if (this.dragPointer !== null) return; // un solo dedo dirige el movimiento
+    this.dragPointer = e.pointerId;
+    try { this._dragSurface.setPointerCapture(e.pointerId); } catch { /* captura opcional */ }
+    this._updateDrag(e);
+    e.preventDefault();
+  };
+
+  _onDragMove = (e) => {
+    if (e.pointerId !== this.dragPointer) return;
+    this._updateDrag(e);
+    e.preventDefault();
+  };
+
+  _onDragEnd = (e) => {
+    if (e.pointerId !== this.dragPointer) return;
+    this.dragPointer = null;
+    this.dragX = null;
+  };
+
+  _updateDrag(e) {
+    const rect = this._dragSurface.getBoundingClientRect();
+    if (!rect.width) return;
+    const x = ((e.clientX - rect.left) / rect.width) * this._fieldWidth;
+    this.dragX = Math.max(0, Math.min(this._fieldWidth, x));
+  }
+
   _onTouchStart(name, el, e) {
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch { /* pointer capture opcional */ }
@@ -106,6 +151,8 @@ export class Input {
     this.left = false;
     this.right = false;
     this.fire = false;
+    this.dragPointer = null;
+    this.dragX = null;
     for (const set of Object.values(this.touchPointers)) set.clear();
     for (const el of Object.values(this.touchEls)) {
       if (el) el.classList.remove('is-pressed');

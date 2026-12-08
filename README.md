@@ -65,7 +65,7 @@ Hecho con HTML5, CSS3 y JavaScript moderno (ES Modules), **sin dependencias exte
 
 | Acción | Teclado | Táctil |
 | --- | --- | --- |
-| Mover | `←` `→` o `A` `D` | Botones ◀ ▶ |
+| Mover | `←` `→` o `A` `D` | Botones ◀ ▶ o arrastrar el dedo por el campo |
 | Disparar | `Espacio`, `↑` o `W` | Botón FUEGO |
 | Pausa | `P` o `Esc` | Botón de pausa |
 | Silenciar | `M` | Botón de altavoz |
