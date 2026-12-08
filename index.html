@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Popp! · Arcade de esferas</title>
+  <meta name="description" content="Popp!: arcade de reventar esferas con estética retro 80s o neón synthwave. Juega gratis, instálalo como app y funciona sin conexión.">
+  <meta name="theme-color" content="#0b0616">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="Popp!">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Popp!">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-theme="neon" data-crt="off">
+
+  <div id="app">
+
+    <!-- ============ PANTALLA DE INICIO ============ -->
+    <section id="screen-home" class="screen home-screen" aria-label="Menú principal">
+      <canvas id="menu-bg" aria-hidden="true"></canvas>
+      <div class="home-veil" aria-hidden="true"></div>
+
+      <header class="home-topbar">
+        <span class="brand-mini"><span class="brand-dot" aria-hidden="true"></span> Popp!</span>
+        <button id="btn-mute-home" class="icon-btn" type="button" aria-label="Silenciar audio" title="Silenciar audio (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+      </header>
+
+      <main class="home-content">
+        <div class="hero">
+          <h1 class="logo" aria-label="Popp!">Popp<span class="logo-bang">!</span></h1>
+          <p class="tagline">Revienta. Rebota. Repite.</p>
+          <p class="highscore-line">RÉCORD <strong id="home-highscore">0</strong></p>
+        </div>
+
+        <div class="quick-theme" role="group" aria-label="Estética rápida">
+          <button class="chip" type="button" data-quick-theme="retro">Retro 80s</button>
+          <button class="chip" type="button" data-quick-theme="neon">Neón</button>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Menú">
+          <button id="btn-play" class="btn btn-primary btn-xl" type="button">
+            <span class="play-ico" aria-hidden="true">▶</span> Jugar
+          </button>
+          <div class="menu-row">
+            <button id="btn-howto" class="btn" type="button">Cómo jugar</button>
+            <button id="btn-settings" class="btn" type="button">Ajustes</button>
+          </div>
+          <div class="menu-row">
+            <button id="btn-share" class="btn" type="button">Compartir</button>
+            <button id="btn-install" class="btn hidden" type="button">Instalar app</button>
+          </div>
+        </nav>
+
+        <div class="home-links">
+          <a href="https://estimprog-del.github.io/web-personal/" target="_blank" rel="noopener noreferrer">Desarrollado por <strong>estimprog</strong></a>
+          <span class="sep" aria-hidden="true">·</span>
+          <a href="mailto:estimprog@gmail.com">Contacto</a>
+          <span class="sep" aria-hidden="true">·</span>
+          <button class="link-btn" type="button" data-open-privacy>Privacidad y cookies</button>
+        </div>
+
+        <!-- Espacio publicitario: SOLO fuera del gameplay -->
+        <div class="ad-slot ad-slot--home" data-ad-slot="home" aria-label="Espacio publicitario">
+          <span class="ad-label">Publicidad</span>
+          <span class="ad-placeholder">Espacio publicitario</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ PANTALLA DE JUEGO ============ -->
+    <section id="screen-game" class="screen game-screen hidden" aria-label="Juego">
+      <header id="hud" class="hud">
+        <div class="hud-block hud-score">
+          <span class="hud-k">PUNTOS</span>
+          <strong id="hud-score">0</strong>
+          <span class="hud-record">RÉCORD <span id="hud-highscore">0</span></span>
+        </div>
+        <div class="hud-block hud-level">
+          <span class="hud-k">NIVEL</span>
+          <strong id="hud-level">1</strong>
+          <span id="hud-level-name" class="hud-level-name">Primer impacto</span>
+        </div>
+        <div class="hud-block hud-right">
+          <div id="hud-lives" class="lives" aria-label="Vidas">♥♥♥</div>
+          <button id="btn-mute-game" class="icon-btn icon-btn--sm" type="button" aria-label="Silenciar audio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </button>
+          <button id="btn-pause" class="icon-btn icon-btn--sm" type="button" aria-label="Pausar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="hud-status" class="hud-status hidden" aria-live="polite">
+        <span id="status-weapon" class="status-pill hidden"></span>
+        <span id="status-freeze" class="status-pill hidden">❄ Congelado</span>
+        <span id="status-shield" class="status-pill hidden">◎ Escudo</span>
+        <span id="status-combo" class="status-pill status-combo hidden">COMBO ×2</span>
+      </div>
+
+      <div id="canvas-wrap" class="canvas-wrap">
+        <canvas id="game" aria-label="Área de juego de Popp!" role="img"></canvas>
+        <div class="crt-overlay" aria-hidden="true"></div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Controles táctiles">
+        <div class="touch-move">
+          <button class="touch-btn" type="button" data-touch="left" aria-label="Mover a la izquierda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8z"/></svg>
+          </button>
+          <button class="touch-btn" type="button" data-touch="right" aria-label="Mover a la derecha">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8z"/></svg>
+          </button>
+        </div>
+        <button class="touch-btn touch-fire" type="button" data-touch="fire" aria-label="Disparar arpón">
+          <span>FUEGO</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ MODALES ============ -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Pausa -->
+    <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card modal-card--sm">
+        <h2 id="pause-title" class="modal-title">Pausa</h2>
+        <p class="modal-sub">Respira. Las esferas te esperan.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
+          <button id="btn-settings-pause" class="btn" type="button">Ajustes</button>
+          <button id="btn-mute-pause" class="btn" type="button">Silenciar audio</button>
+          <button id="btn-restart-level" class="btn" type="button">Reiniciar nivel</button>
+          <button id="btn-quit" class="btn btn-ghost" type="button">Salir al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ajustes -->
+    <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="settings" aria-label="Cerrar ajustes">✕</button>
+        <h2 id="settings-title" class="modal-title">Ajustes</h2>
+
+        <div class="settings-scroll">
+          <section class="setting-group">
+            <h3 class="setting-title">Estética visual</h3>
+            <div class="theme-picker" role="group" aria-label="Estética">
+              <button class="theme-card" type="button" data-theme-opt="retro">
+                <span class="theme-preview preview-retro" aria-hidden="true"></span>
+                <span class="theme-name">Retro Arcade 80s</span>
+                <span class="theme-desc">CRT, píxeles y calor de recreativa</span>
+              </button>
+              <button class="theme-card" type="button" data-theme-opt="neon">
+                <span class="theme-preview preview-neon" aria-hidden="true"></span>
+                <span class="theme-name">Neón Synthwave</span>
+                <span class="theme-desc">Glow vectorial y geometría limpia</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Fondo de escenario</h3>
+            <select id="set-background" class="select" aria-label="Fondo de escenario">
+              <option value="auto">Automático (cambia cada 2 niveles)</option>
+              <option value="sunset">Atardecer Retro / Monte Fuji</option>
+              <option value="grid">Ciudad Cyberpunk / Grid Neón</option>
+              <option value="ruins">Templo Antiguo / Ruinas</option>
+              <option value="space">Espacio Profundo / Nebulosa</option>
+            </select>
+            <div class="setting-inline">
+              <label class="switch-row" for="set-crt">
+                <span>Efecto CRT / Scanlines</span>
+                <input type="checkbox" id="set-crt" class="switch">
+              </label>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Dificultad</h3>
+            <select id="set-difficulty" class="select" aria-label="Dificultad">
+              <option value="easy">Fácil · 4 vidas · esferas lentas</option>
+              <option value="normal">Normal · 3 vidas</option>
+              <option value="hardcore">Arcade Hardcore · 2 vidas · esferas rápidas</option>
+            </select>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Audio</h3>
+            <label class="range-row" for="set-music">
+              <span>Música</span>
+              <input type="range" id="set-music" min="0" max="100" step="1">
+              <output id="out-music">60%</output>
+            </label>
+            <label class="range-row" for="set-sfx">
+              <span>Efectos</span>
+              <input type="range" id="set-sfx" min="0" max="100" step="1">
+              <output id="out-sfx">80%</output>
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Controles táctiles</h3>
+            <select id="set-touch" class="select" aria-label="Controles táctiles">
+              <option value="auto">Automático (solo en pantallas táctiles)</option>
+              <option value="always">Siempre visibles</option>
+              <option value="hidden">Ocultos</option>
+            </select>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Accesibilidad</h3>
+            <label class="switch-row" for="set-a11y">
+              <span>Alto contraste y patrones geométricos en las esferas</span>
+              <input type="checkbox" id="set-a11y" class="switch">
+            </label>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="setting-title">Datos</h3>
+            <div class="menu-row">
+              <button id="btn-reset-settings" class="btn btn-sm" type="button">Restaurar valores por defecto</button>
+              <button id="btn-clear-records" class="btn btn-sm btn-danger" type="button">Borrar récords</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nivel completado -->
+    <div id="modal-level" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="level-title">
+      <div class="modal-card">
+        <p class="modal-eyebrow">NIVEL COMPLETADO</p>
+        <h2 id="level-title" class="modal-title">¡Bien hecho!</h2>
+        <div class="stat-grid">
+          <div class="stat"><span>Nivel</span><strong id="stat-level">1</strong></div>
+          <div class="stat"><span>Tiempo</span><strong id="stat-time">0:00</strong></div>
+          <div class="stat"><span>Bonus de tiempo</span><strong id="stat-bonus">+0</strong></div>
+          <div class="stat"><span>Puntuación</span><strong id="stat-score">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Siguiente nivel</button>
+          <button id="btn-level-home" class="btn btn-ghost" type="button">Salir al menú</button>
+        </div>
+        <div class="ad-slot ad-slot--modal" data-ad-slot="level-complete" aria-label="Espacio publicitario">
+          <span class="ad-label">Publicidad</span>
+          <span class="ad-placeholder">Espacio publicitario</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div id="modal-gameover" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-card">
+        <p class="modal-eyebrow">FIN DE LA PARTIDA</p>
+        <h2 id="gameover-title" class="modal-title">Game Over</h2>
+        <p id="gameover-record" class="record-banner hidden">¡NUEVO RÉCORD!</p>
+        <div class="stat-grid">
+          <div class="stat"><span>Puntuación</span><strong id="go-score">0</strong></div>
+          <div class="stat"><span>Récord</span><strong id="go-highscore">0</strong></div>
+          <div class="stat"><span>Nivel</span><strong id="go-level">1</strong></div>
+          <div class="stat"><span>Esferas reventadas</span><strong id="go-pops">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">Reintentar ahora</button>
+          <button id="btn-new-game" class="btn" type="button">Nueva partida</button>
+          <button id="btn-gameover-home" class="btn btn-ghost" type="button">Menú principal</button>
+        </div>
+        <div class="ad-slot ad-slot--modal" data-ad-slot="game-over" aria-label="Espacio publicitario">
+          <span class="ad-label">Publicidad</span>
+          <span class="ad-placeholder">Espacio publicitario</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cómo jugar -->
+    <div id="modal-howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-close="howto" aria-label="Cerrar">✕</button>
+        <h2 id="howto-title" class="modal-title">Cómo jugar</h2>
+        <div class="howto-grid">
+          <div class="howto-block">
+            <h3>Teclado</h3>
+            <ul>
+              <li><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd> mover</li>
+              <li><kbd>Espacio</kbd> <kbd>↑</kbd> <kbd>W</kbd> disparar</li>
+              <li><kbd>P</kbd> o <kbd>Esc</kbd> pausa</li>
+              <li><kbd>M</kbd> silenciar</li>
+            </ul>
+          </div>
+          <div class="howto-block">
+            <h3>Móvil</h3>
+            <ul>
+              <li>◀ ▶ para moverte</li>
+              <li>FUEGO para lanzar el arpón</li>
+              <li>Multitáctil: muévete y dispara a la vez</li>
+            </ul>
+          </div>
+          <div class="howto-block">
+            <h3>Objetivo</h3>
+            <p>Revienta todas las esferas antes de que te alcancen. Cada impacto grande se divide en dos más pequeñas. Encadena reventones para subir el combo.</p>
+          </div>
+          <div class="howto-block">
+            <h3>Power-ups</h3>
+            <ul class="power-list">
+              <li><span class="pw pw-clock">⏳</span> Reloj: congela las esferas 5 s</li>
+              <li><span class="pw pw-dyn">💥</span> Dinamita: divide todo hasta tamaño S</li>
+              <li><span class="pw pw-shield">◎</span> Escudo: aguanta 1 impacto</li>
+              <li><span class="pw pw-life">1UP</span> Vida extra</li>
+              <li><span class="pw pw-gem">◆</span> Gema: puntos bonus</li>
+              <li><span class="pw pw-weapon">⋮⋮</span> Arpón doble, ancla o láser</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacidad y cookies -->
+    <div id="modal-privacy" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+      <div class="modal-card modal-card--wide">
+        <button class="modal-close" type="button" data-close="privacy" aria-label="Cerrar">✕</button>
+        <h2 id="privacy-title" class="modal-title">Privacidad y cookies</h2>
+        <div class="privacy-scroll">
+          <p><strong>Responsable del tratamiento:</strong> estimprog · <a href="mailto:estimprog@gmail.com">estimprog@gmail.com</a></p>
+          <p>Popp! es un juego arcade gratuito. No pedimos registro, no recogemos tu nombre ni tu correo, y no subimos tus partidas a ningún servidor: todo se guarda en tu propio navegador.</p>
+
+          <h3>Qué se guarda en tu dispositivo</h3>
+          <ul>
+            <li><strong>Almacenamiento local (localStorage):</strong> puntuación máxima, ajustes visuales y de audio, dificultad, preferencias de controles y tu decisión sobre el consentimiento. No son datos personales identificables y puedes borrarlos cuando quieras desde Ajustes → Borrar récords o limpiando los datos del sitio.</li>
+            <li><strong>Service Worker:</strong> guarda en caché los archivos del juego para que funcione sin conexión.</li>
+          </ul>
+
+          <h3>Cookies y publicidad</h3>
+          <p>No usamos cookies propias de seguimiento. En el espacio publicitario pueden mostrarse anuncios de Google AdSense <em>solo si aceptas</em> la publicidad y la región lo permite. Google y sus socios pueden usar cookies o identificadores para personalizar y medir anuncios. Si eliges «Solo esenciales», no se carga ningún script publicitario de terceros.</p>
+          <ul>
+            <li>Puedes consultar cómo usa Google estos datos en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com</a>.</li>
+            <li>Gestiona tus preferencias de anuncios en <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">myadcenter.google.com</a>.</li>
+          </ul>
+
+          <h3>Base legal y finalidad</h3>
+          <p>El consentimiento (art. 6.1.a RGPD) para publicidad no esencial; el interés legítimo en mantener el juego operativo y seguro para el almacenamiento técnico estrictamente necesario.</p>
+
+          <h3>Enlaces externos</h3>
+          <p>La web del desarrollador y los enlaces a Google abren sitios de terceros con sus propias políticas de privacidad.</p>
+
+          <h3>Tus derechos</h3>
+          <p>Puedes acceder, rectificar, suprimir, limitar u oponerte al tratamiento, y retirar el consentimiento en cualquier momento desde esta misma pantalla o borrando los datos del sitio. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+
+          <h3>Menores</h3>
+          <p>El juego no está dirigido a menores de 13 años ni solicita datos personales.</p>
+
+          <h3 id="consent-title">Preferencias de consentimiento</h3>
+          <label class="switch-row" for="consent-ads">
+            <span>Publicidad y medición (Google AdSense)</span>
+            <input type="checkbox" id="consent-ads" class="switch">
+          </label>
+          <div class="menu-row">
+            <button id="btn-save-consent" class="btn btn-primary btn-sm" type="button">Guardar preferencias</button>
+            <button id="btn-withdraw-consent" class="btn btn-sm btn-ghost" type="button">Retirar consentimiento</button>
+          </div>
+
+          <p class="privacy-meta">Última actualización: diciembre de 2026 · Popp! v1.0 · Desarrollado por estimprog.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner de consentimiento -->
+    <div id="consent-banner" class="consent-banner hidden" role="dialog" aria-modal="false" aria-labelledby="consent-text" aria-describedby="consent-desc">
+      <p id="consent-text" class="consent-title">Cookies y publicidad</p>
+      <p id="consent-desc" class="consent-desc">Guardamos tus ajustes en tu dispositivo. Solo cargaremos anuncios si nos das permiso. <button class="link-btn" type="button" data-open-privacy>Más información</button></p>
+      <div class="consent-actions">
+        <button id="btn-consent-all" class="btn btn-sm btn-primary" type="button">Aceptar todas</button>
+        <button id="btn-consent-essentials" class="btn btn-sm" type="button">Solo esenciales</button>
+        <button id="btn-consent-config" class="btn btn-sm btn-ghost" type="button">Configurar</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!--
+    ================== GOOGLE ADSENSE ==================
+    Este proyecto incluye un cargador condicionado al consentimiento (RGPD):
+    si defines tu ID de cliente, el script SOLO se inyecta cuando el usuario
+    acepta publicidad (js/ui.js → _syncAds). Descomenta esta línea:
+
+    <script>window.POPP_ADSENSE_CLIENT = 'ca-pub-XXXXXXXXXXXXXXXX';</script>
+
+    Alternativa manual (cárgalo tú mismo solo tras el consentimiento):
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+    Los contenedores .ad-slot ya reservan espacio (320x50 / 728x90) para evitar CLS.
+    NUNCA se muestran anuncios durante el gameplay: solo en inicio, game over y resumen de nivel.
+    =====================================================
+  -->
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Popp! icono">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="72%">
+      <stop offset="0" stop-color="#3a1366"/>
+      <stop offset=".5" stop-color="#170733"/>
+      <stop offset="1" stop-color="#07020f"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="35%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#ffe6b0"/>
+      <stop offset=".18" stop-color="#ffd166"/>
+      <stop offset=".45" stop-color="#ff5e9c"/>
+      <stop offset=".8" stop-color="#c41e63"/>
+      <stop offset="1" stop-color="#5c0b32"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff2e88" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#ff2e88" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ff2e88" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="50%" r="72%">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".62"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2de2e6" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#2de2e6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#2de2e6" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000" opacity=".12"/>
+    </pattern>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- rayos de fondo -->
+  <g opacity=".5">
+    <polygon points="256,240 60,512 120,512" fill="url(#beam)"/>
+    <polygon points="256,240 392,512 452,512" fill="url(#beam)"/>
+    <polygon points="256,240 220,512 292,512" fill="url(#beam)" opacity=".5"/>
+  </g>
+
+  <!-- halo -->
+  <circle cx="256" cy="244" r="214" fill="url(#halo)"/>
+  <circle cx="256" cy="244" r="140" fill="#ff2e88" opacity=".32" filter="url(#soft)"/>
+
+  <!-- esfera -->
+  <circle cx="256" cy="244" r="126" fill="url(#ball)"/>
+  <path d="M150 300a126 126 0 0 0 196 -48a140 140 0 0 1 -196 48z" fill="#1a0320" opacity=".25"/>
+  <circle cx="256" cy="244" r="126" fill="none" stroke="#ffd7e8" stroke-opacity=".5" stroke-width="3"/>
+  <ellipse cx="212" cy="192" rx="34" ry="18" fill="#fff" opacity=".4" transform="rotate(-32 212 192)"/>
+
+  <!-- grieta / rayo -->
+  <path d="M300 128 L268 198 L302 206 L240 272 L268 280 L206 336 L232 344 L196 392"
+        fill="none" stroke="#160420" stroke-opacity=".9" stroke-width="22"
+        stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M300 128 L268 198 L302 206 L240 272 L268 280 L206 336 L232 344 L196 392"
+        fill="none" stroke="#2de2e6" stroke-width="9" filter="url(#glow)"
+        stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M300 128 L268 198 L302 206 L240 272 L268 280 L206 336 L232 344 L196 392"
+        fill="none" stroke="#ffffff" stroke-width="3.5"
+        stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- chispas -->
+  <g fill="#ffd166">
+    <circle cx="316" cy="152" r="5"/>
+    <circle cx="330" cy="176" r="3"/>
+    <circle cx="188" cy="360" r="4.5"/>
+    <circle cx="174" cy="338" r="2.6"/>
+    <circle cx="286" cy="300" r="3.2"/>
+  </g>
+
+  <rect width="512" height="512" fill="url(#scan)"/>
+  <rect width="512" height="512" fill="url(#vig)"/>
+</svg>

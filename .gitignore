@@ -1,0 +1,11 @@
+# Dependencias
+node_modules/
+
+# Herramientas de pruebas / temporales
+.playwright-mcp/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
