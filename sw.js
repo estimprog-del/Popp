@@ -4,7 +4,7 @@
 // tras la primera visita. Sube CACHE_VERSION al publicar.
 // ============================================================
 
-const CACHE_VERSION = 'popp-v1.2.1';
+const CACHE_VERSION = 'popp-v1.3.0';
 
 const APP_SHELL = [
   './',
@@ -23,6 +23,11 @@ const APP_SHELL = [
   './js/game.js',
   './js/ui.js',
   './js/pwa.js',
+  './js/haptics.js',
+  './js/i18n.js',
+  './js/sharecard.js',
+  './js/rng.js',
+  './js/ads-config.js',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -33,10 +38,21 @@ self.addEventListener('install', (event) => {
   // instalación; las peticiones normales se resuelven con ignoreSearch.
   const precache = APP_SHELL.map((url) => `${url}${url.includes('?') ? '&' : '?'}v=${CACHE_VERSION}`);
   event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(precache))
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE_VERSION).then(async (cache) => {
+      // Un asset opcional ausente (p. ej. js/ads-config.js sin generar) no
+      // debe impedir que el Service Worker se instale y actualice la app.
+      const results = await Promise.allSettled(precache.map((url) => cache.add(url)));
+      results.forEach((r, i) => {
+        if (r.status === 'rejected') console.warn('[SW] No se pudo precachear:', precache[i]);
+      });
+    }),
   );
+});
+
+// La actualización NO se activa sola: nunca interrumpe una partida en curso.
+// El menú principal muestra el aviso y envía SKIP_WAITING al pulsar "Actualizar".
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

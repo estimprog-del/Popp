@@ -8,7 +8,8 @@ import {
   saveSettings, DEFAULT_SETTINGS, clearHighScore,
   loadConsent, saveConsent, clearConsent,
 } from './storage.js';
-import { setupInstallPrompt, promptInstall } from './pwa.js';
+import { setupInstallPrompt, promptInstall, watchForUpdates, checkForUpdate, applyUpdate } from './pwa.js';
+import { setHapticsEnabled } from './haptics.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
@@ -50,6 +51,7 @@ export class UI {
       menuBg: $('#menu-bg'),
       homeHighscore: $('#home-highscore'),
       install: $('#btn-install'),
+      updateBanner: $('#update-banner'),
 
       muteHome: $('#btn-mute-home'),
       muteGame: $('#btn-mute-game'),
@@ -122,6 +124,8 @@ export class UI {
       },
     });
 
+    this._initUpdates();
+
     this.refreshHighScores();
   }
 
@@ -132,6 +136,7 @@ export class UI {
     this.audio.setMusicVolume(this.settings.musicVol / 100);
     this.audio.setSfxVolume(this.settings.sfxVol / 100);
     this.audio.setMuted(this.settings.muted);
+    setHapticsEnabled(this.settings.haptics);
 
     this.applyTouchVisibility();
     this.updateMuteButtons();
@@ -303,6 +308,10 @@ export class UI {
   showHome() {
     this.el.home.classList.remove('hidden');
     this.el.game.classList.add('hidden');
+    this._hideUpdateBanner();
+    if (this._updateReady) this._showUpdateBanner();
+    // Buscar actualizaciones solo desde el menú principal.
+    checkForUpdate();
     this.refreshHighScores();
   }
 
@@ -310,8 +319,31 @@ export class UI {
     this.el.home.classList.add('hidden');
     this.el.game.classList.remove('hidden');
     this.el.hudStatus?.classList.remove('hidden');
+    this._hideUpdateBanner();
     this._hudCache = {};
   }
+
+  // ----------------------------------------------------------
+  // Actualizaciones (solo pantalla principal)
+  // ----------------------------------------------------------
+  _initUpdates() {
+    watchForUpdates(() => {
+      this._updateReady = true;
+      // Si se descubre mientras juegas, no se muestra ni interrumpe.
+      if (this.isHomeVisible()) this._showUpdateBanner();
+    });
+    this.el.updateBanner?.addEventListener('click', () => {
+      if (!this.isHomeVisible()) return; // nunca interrumpir una partida
+      applyUpdate();
+    });
+    setInterval(() => {
+      if (this.isHomeVisible()) checkForUpdate();
+    }, 5 * 60 * 1000);
+    checkForUpdate();
+  }
+
+  _showUpdateBanner() { this.el.updateBanner?.classList.remove('hidden'); }
+  _hideUpdateBanner() { this.el.updateBanner?.classList.add('hidden'); }
 
   startGame() {
     this.audio.ensure();
@@ -574,7 +606,8 @@ export class UI {
 
   /**
    * Carga AdSense SOLO si el usuario ha consentido publicidad y el
-   * desarrollador ha definido window.POPP_ADSENSE_CLIENT en index.html.
+   * desarrollador ha definido window.POPP_ADSENSE_CLIENT (js/ads-config.js,
+   * generado desde .env con `npm run config`).
    */
   _syncAds() {
     const existing = document.querySelector('script[data-popp-ads]');

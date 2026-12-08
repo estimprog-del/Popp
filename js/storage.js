@@ -2,6 +2,8 @@
 // Popp! · Persistencia local (localStorage con manejo de errores)
 // ============================================================
 
+import { SKINS, TRAILS } from './config.js';
+
 const PREFIX = 'popp.';
 const VERSION = 1;
 
@@ -14,6 +16,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sfxVol: 80,
   touchControls: 'auto',
   accessibility: false,
+  haptics: true,
+  language: 'auto',
+  skin: 'classic',
+  trail: 'none',
   muted: false,
 });
 
@@ -57,6 +63,10 @@ export function sanitizeSettings(s) {
     sfxVol: clampInt(s.sfxVol, 0, 100, 80),
     touchControls: ['auto', 'always', 'hidden'].includes(s.touchControls) ? s.touchControls : 'auto',
     accessibility: Boolean(s.accessibility),
+    haptics: s.haptics !== false,
+    language: ['auto', 'es', 'en'].includes(s.language) ? s.language : 'auto',
+    skin: SKINS.some((k) => k.id === s.skin) ? s.skin : 'classic',
+    trail: TRAILS.some((k) => k.id === s.trail) ? s.trail : 'none',
     muted: Boolean(s.muted),
   };
 }
@@ -92,6 +102,40 @@ export function saveConsent(ads) {
 
 export function clearConsent() {
   drop('consent');
+}
+
+// ---------- Perfil (gemas, desbloqueos y reto diario) ----------
+export const DEFAULT_PROFILE = Object.freeze({
+  gems: 0,
+  skins: ['classic'],
+  trails: ['none'],
+  daily: null, // { date: 'YYYY-MM-DD', best: number }
+});
+
+export function sanitizeProfile(p) {
+  const validSkins = SKINS.map((s) => s.id);
+  const validTrails = TRAILS.map((t) => t.id);
+  const uniq = (arr, valid) => [...new Set((Array.isArray(arr) ? arr : []).filter((id) => valid.includes(id)))];
+  const skins = uniq(['classic', ...(Array.isArray(p?.skins) ? p.skins : [])], validSkins);
+  const trails = uniq(['none', ...(Array.isArray(p?.trails) ? p.trails : [])], validTrails);
+  const daily = p?.daily && typeof p.daily === 'object' && p.daily.date
+    ? { date: String(p.daily.date).slice(0, 10), best: Math.max(0, Math.floor(Number(p.daily.best) || 0)) }
+    : null;
+  return {
+    gems: Math.max(0, Math.floor(Number(p?.gems) || 0)),
+    skins: skins.length ? skins : ['classic'],
+    trails: trails.length ? trails : ['none'],
+    daily,
+  };
+}
+
+export function loadProfile() {
+  const stored = read('profile', null);
+  return sanitizeProfile({ ...DEFAULT_PROFILE, ...(stored && typeof stored === 'object' ? stored : {}) });
+}
+
+export function saveProfile(profile) {
+  return write('profile', sanitizeProfile(profile));
 }
 
 // ---------- Utilidades ----------

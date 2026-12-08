@@ -2,8 +2,12 @@
 // Popp! · 10 niveles progresivos
 // Coordenadas en espacio lógico 720 × 960.
 // size: 'S' | 'M' | 'L' | 'XL' · type: 'normal' | 'fast' | 'bonus'
+//       | 'zigzag' | 'armored' | 'triple'
 // platform.kind: 'solid' (indestructible) | 'brick' (destructible)
 // ============================================================
+
+import { W, SIZES } from './config.js';
+import { mulberry32, hashString } from './rng.js';
 
 export const LEVELS = [
   {
@@ -31,7 +35,7 @@ export const LEVELS = [
     name: 'Ruinas',
     speed: 1.06,
     balls: [
-      { x: 220, y: 190, size: 'L', vx: 180, vy: 20 },
+      { x: 220, y: 190, size: 'L', vx: 180, vy: 20, type: 'zigzag' },
       { x: 500, y: 230, size: 'M', vx: -185, vy: 30 },
       { x: 170, y: 350, size: 'M', vx: 150, vy: -40 },
       { x: 530, y: 120, size: 'XL', vx: -140, vy: 40, type: 'bonus' },
@@ -62,7 +66,7 @@ export const LEVELS = [
     speed: 1.12,
     balls: [
       { x: 360, y: 150, size: 'XL', vx: 185, vy: 20 },
-      { x: 180, y: 260, size: 'L', vx: -175, vy: 30 },
+      { x: 180, y: 260, size: 'L', vx: -175, vy: 30, type: 'armored' },
       { x: 540, y: 260, size: 'M', vx: 165, vy: -20 },
       { x: 360, y: 380, size: 'S', vx: -140, vy: 10 },
     ],
@@ -104,7 +108,7 @@ export const LEVELS = [
     name: 'Laberinto',
     speed: 1.21,
     balls: [
-      { x: 360, y: 140, size: 'XL', vx: 190, vy: 20 },
+      { x: 360, y: 140, size: 'XL', vx: 190, vy: 20, type: 'triple' },
       { x: 160, y: 240, size: 'L', vx: -185, vy: 30 },
       { x: 560, y: 240, size: 'M', vx: 175, vy: -30 },
     ],
@@ -122,9 +126,9 @@ export const LEVELS = [
     balls: [
       { x: 200, y: 150, size: 'L', vx: 200, vy: 20 },
       { x: 520, y: 150, size: 'L', vx: -200, vy: 20, type: 'bonus' },
-      { x: 150, y: 280, size: 'M', vx: 180, vy: 30 },
+      { x: 150, y: 280, size: 'M', vx: 180, vy: 30, type: 'armored' },
       { x: 570, y: 280, size: 'M', vx: -180, vy: 30 },
-      { x: 300, y: 210, size: 'S', vx: 140, vy: -20 },
+      { x: 300, y: 210, size: 'S', vx: 140, vy: -20, type: 'zigzag' },
       { x: 420, y: 210, size: 'S', vx: -140, vy: -20 },
     ],
     platforms: [
@@ -136,14 +140,11 @@ export const LEVELS = [
   {
     name: 'El gran Popp!',
     speed: 1.3,
+    boss: { x: 360, y: 230, hp: 12 },
     balls: [
-      { x: 200, y: 140, size: 'XL', vx: 205, vy: 20 },
-      { x: 520, y: 140, size: 'XL', vx: -205, vy: 20 },
-      { x: 360, y: 260, size: 'XL', vx: 180, vy: 30 },
-      { x: 160, y: 260, size: 'L', vx: -190, vy: 20 },
-      { x: 560, y: 250, size: 'L', vx: 190, vy: 20 },
-      { x: 300, y: 400, size: 'M', vx: 160, vy: -20 },
-      { x: 420, y: 400, size: 'M', vx: -160, vy: -20, type: 'fast' },
+      { x: 150, y: 160, size: 'M', vx: 170, vy: 20 },
+      { x: 570, y: 160, size: 'M', vx: -170, vy: 20 },
+      { x: 360, y: 430, size: 'S', vx: 120, vy: -20, type: 'bonus' },
     ],
     platforms: [
       { x: 130, y: 330, w: 160, h: 18, kind: 'brick', hp: 2 },
@@ -165,4 +166,72 @@ export function loopFor(index) {
 
 export function getLevel(index) {
   return LEVELS[index % LEVELS.length];
+}
+
+// ------------------------------------------------------------
+// Desafío diario: nivel generado de forma determinista
+// ------------------------------------------------------------
+const SIZE_INDEX = { S: 0, M: 1, L: 2, XL: 3 };
+const DAILY_TYPES = ['normal', 'normal', 'fast', 'zigzag', 'bonus', 'armored', 'triple'];
+const DAILY_SIZES = ['M', 'L', 'M', 'XL', 'S'];
+
+function overlapsPlatform(x, y, r, platforms) {
+  for (const p of platforms) {
+    const nx = Math.max(p.x, Math.min(x, p.x + p.w));
+    const ny = Math.max(p.y, Math.min(y, p.y + p.h));
+    if (Math.hypot(x - nx, y - ny) < r + 4) return true;
+  }
+  return false;
+}
+
+/**
+ * Genera el nivel del día. La misma fecha produce siempre el mismo nivel
+ * para todos los jugadores.
+ */
+export function makeDailyLevel(seedDate) {
+  const rng = mulberry32(hashString('popp-daily-' + seedDate));
+  const speed = 1.04 + rng() * 0.2;
+
+  const platforms = [];
+  const pCount = 1 + Math.floor(rng() * 2);
+  for (let i = 0; i < pCount; i++) {
+    const pw = 140 + Math.floor(rng() * 110);
+    const x = 40 + rng() * (W - 80 - pw);
+    const y = 360 + rng() * 300;
+    platforms.push({
+      x,
+      y,
+      w: pw,
+      h: 18,
+      kind: rng() > 0.5 ? 'solid' : 'brick',
+      hp: rng() > 0.5 ? 2 : 1,
+    });
+  }
+
+  const balls = [];
+  const count = 4 + Math.floor(rng() * 3);
+  for (let i = 0; i < count; i++) {
+    const size = DAILY_SIZES[Math.floor(rng() * DAILY_SIZES.length)];
+    const type = DAILY_TYPES[Math.floor(rng() * DAILY_TYPES.length)];
+    const r = SIZES[SIZE_INDEX[size]].r;
+    let x = 130 + rng() * (W - 260);
+    let y = 130 + rng() * 220;
+    for (let tries = 0; tries < 14 && overlapsPlatform(x, y, r, platforms); tries++) {
+      y = Math.max(110, y - 60);
+      if (y <= 115) {
+        x = 130 + rng() * (W - 260);
+        y = 140 + rng() * 120;
+      }
+    }
+    balls.push({
+      x,
+      y,
+      size,
+      type,
+      vx: (rng() > 0.5 ? 1 : -1) * (150 + rng() * 100),
+      vy: -40 + rng() * 80,
+    });
+  }
+
+  return { name: 'Desafío diario', speed, balls, platforms, daily: true };
 }

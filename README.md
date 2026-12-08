@@ -99,6 +99,22 @@ npm run icons
 
 El script `tools/generate-icons.mjs` rasteriza el diseño del icono y escribe PNG reales usando únicamente `zlib` de Node (sin dependencias).
 
+### Configuración de AdSense
+
+Copia `.env.example` a `.env`, rellena tu ID de cliente y tu slot, y genera el archivo público de configuración:
+
+```bash
+npm run config
+```
+
+Esto escribe `js/ads-config.js` (el ID de AdSense es público: acaba visible en el HTML servido). Si no generas el archivo, el juego funciona igual, pero no se cargan anuncios.
+
+### Tests
+
+```bash
+npm test
+```
+
 ---
 
 ## 📦 Estructura
@@ -118,8 +134,9 @@ Popp/
 │   └── styles.css             # Temas retro/neón y toda la interfaz
 ├── js/
 │   ├── main.js                # Arranque y bucle principal (deltaTime)
-│   ├── config.js              # Constantes, dificultades, power-ups
-│   ├── levels.js              # Los 10 niveles
+│   ├── config.js              # Constantes, dificultades, power-ups, skins
+│   ├── levels.js              # Los 10 niveles + generador del reto diario
+│   ├── rng.js                 # PRNG determinista (mulberry32) y hash
 │   ├── game.js                # Lógica, física, colisiones, puntuación
 │   ├── entities.js            # Esfera, arpón, power-up, partículas
 │   ├── renderer.js            # Render Canvas de todo el juego
@@ -127,11 +144,18 @@ Popp/
 │   ├── audio.js               # Sintetizador + secuenciador chiptune
 │   ├── input.js               # Teclado y multitouch
 │   ├── ui.js                  # Menús, ajustes, HUD, RGPD, AdSense
-│   ├── storage.js             # localStorage seguro (ajustes/récords/consentimiento)
-│   └── pwa.js                 # Registro del SW e instalación
+│   ├── i18n.js                # Diccionarios ES/EN y traducción del DOM
+│   ├── haptics.js             # Vibración móvil (Vibration API)
+│   ├── sharecard.js           # Tarjeta de puntuación PNG para compartir
+│   ├── storage.js             # localStorage seguro (ajustes/récords/perfil/consentimiento)
+│   ├── pwa.js                 # Registro del SW, instalación y actualizaciones
+│   └── ads-config.js          # Generado por tools/build-config.mjs (no editar)
+├── tests/
+│   └── levels.test.js         # Tests de niveles y reto diario (node --test)
 └── tools/
     ├── serve.mjs              # Servidor estático mínimo para pruebas
-    └── generate-icons.mjs     # Rasterizador PNG sin dependencias
+    ├── generate-icons.mjs     # Rasterizador PNG sin dependencias
+    └── build-config.mjs       # Genera js/ads-config.js desde .env
 ```
 
 ---
@@ -153,6 +177,7 @@ Cada fondo tiene capa estática cacheada en un canvas offscreen y una capa anima
 
 - `manifest.json`: `name`/`short_name` “Popp!”, `display: standalone`, `orientation: any`, colores de tema y fondo `#0b0616`, iconos SVG + PNG 192/512 (incluido `maskable`).
 - `sw.js` precachea todo el app shell y responde **Cache-First**; las navegaciones caen a `index.html` si no hay red.
+- Las actualizaciones **no se activan solas**: el SW nuevo queda en espera y el menú principal muestra un aviso para actualizar, así nunca se interrumpe una partida.
 - **Al publicar cambios**, sube `CACHE_VERSION` en `sw.js` para invalidar la caché anterior.
 - En iOS/iPadOS la instalación se hace con *Compartir → Añadir a pantalla de inicio* (Safari no implementa `beforeinstallprompt`).
 
@@ -168,13 +193,7 @@ El juego **nunca** muestra publicidad durante el gameplay. Los contenedores est�
 
 ### Cómo activar AdSense
 
-1. En `index.html`, descomenta y rellena tu ID de cliente:
-
-   ```html
-   <script>window.POPP_ADSENSE_CLIENT = 'ca-pub-XXXXXXXXXXXXXXXX';</script>
-   ```
-
-   El cargador de `js/ui.js` (`_syncAds`) **solo inyecta** el script de AdSense cuando el usuario ha aceptado publicidad.
+1. Copia `.env.example` a `.env`, rellena `ADSENSE_CLIENT` y `ADSENSE_SLOT`, y ejecuta `npm run config`. Se genera `js/ads-config.js` (súbelo al repositorio: es configuración pública, no un secreto). El cargador de `js/ui.js` (`_syncAds`) **solo inyecta** el script de AdSense cuando el usuario ha aceptado publicidad.
 
 2. Sustituye los placeholders de cada `.ad-slot` por tu bloque real:
 
@@ -199,6 +218,8 @@ El juego **nunca** muestra publicidad durante el gameplay. Los contenedores est�
 4. Los contenedores reservan `320×50` (móvil) y `728×90` (escritorio) para evitar CLS.
 
 > Si el usuario elige “Solo esenciales”, no se carga ningún script publicitario de terceros y los huecos permanecen como placeholder discreto.
+
+> **Estado actual:** los huecos siguen siendo placeholders y falta el `adsbygoogle.push({})` de cada bloque real; el loader ya está condicionado al consentimiento.
 
 ---
 
@@ -231,6 +252,18 @@ El juego **nunca** muestra publicidad durante el gameplay. Los contenedores est�
 - Controles táctiles multitoque simulados, CRT, tema retro/neón y modo accesibilidad.
 - **Service Worker verificado en modo offline real** (red cortada + recarga completa).
 - Consentimiento: aceptar, solo esenciales, configurar, guardar y retirar.
+
+---
+
+## 🚧 Estado del desarrollo (v1.3)
+
+La app es jugable y estable, pero hay funcionalidades empezadas que aún no están conectadas a la interfaz o al juego:
+
+- **Idioma ES/EN**: los diccionarios están completos, pero no hay selector de idioma ni traducción automática del DOM (`applyTranslations()` todavía no se llama). El inglés solo afecta a la tarjeta compartida si se activa por código.
+- **Jefe del nivel 10**: `LEVELS[9].boss` está definido y testado a nivel de datos, pero `game.js` aún no instancia la esfera jefe.
+- **Esferas `armored`**: tienen `hp = 2`, pero el impacto aún las revienta de un golpe.
+- **Skins, estelas, gemas, perfil, medallas y reto diario**: hay constantes, persistencia y tests, pero todavía no tienen pantalla ni efecto en la partida.
+- **AdSense**: el loader respeta el consentimiento y los huecos están reservados, pero faltan los bloques `<ins class="adsbygoogle">` reales y su `push`.
 
 ---
 

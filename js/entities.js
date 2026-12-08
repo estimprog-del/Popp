@@ -15,13 +15,19 @@ export class Ball {
     this.x = x;
     this.y = y;
     this.size = size; // 0 S · 1 M · 2 L · 3 XL
-    this.type = type; // normal | fast | bonus
+    this.type = type; // normal | fast | bonus | zigzag | armored | triple
     this.r = SIZES[size].r;
     this.vx = vx;
     this.vy = vy;
     this.dead = false;
     this.spawnGrace = 0.2;
     this.wobble = Math.random() * Math.PI * 2;
+    this.maxHp = type === 'armored' ? 2 : 1;
+    this.hp = this.maxHp;
+    this.flash = 0;
+    this.zigTimer = 0;
+    this.boss = false;
+    this.phase = 1;
   }
 
   get speed() {
@@ -31,8 +37,18 @@ export class Ball {
   update(dt, world) {
     if (this.dead) return;
     if (this.spawnGrace > 0) this.spawnGrace -= dt;
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt);
     this.wobble += dt * 3;
     if (world.frozen) return;
+
+    // Variante zigzag: invierte la dirección horizontal cada 0,5 s
+    if (this.type === 'zigzag') {
+      this.zigTimer += dt;
+      if (this.zigTimer >= 0.5) {
+        this.zigTimer = 0;
+        this.vx = -this.vx;
+      }
+    }
 
     // Subpasos para evitar tunneling con velocidades altas
     const speed = this.speed;
@@ -53,6 +69,15 @@ export class Ball {
     // Techo y suelo (rebote elástico perfecto)
     if (this.y - this.r < 0) { this.y = this.r; this.vy = Math.abs(this.vy); }
     else if (this.y + this.r > H) { this.y = H - this.r; this.vy = -Math.abs(this.vy); }
+
+    // El jefe se mantiene en la zona alta del campo
+    if (this.boss) {
+      const bossFloor = H * 0.58;
+      if (this.y + this.r > bossFloor) {
+        this.y = bossFloor - this.r;
+        this.vy = -Math.abs(this.vy);
+      }
+    }
 
     // Plataformas
     for (const p of world.platforms) {
@@ -95,20 +120,23 @@ export class Ball {
     }
   }
 
-  /** Devuelve las dos esferas hijas (o [] si es S). */
-  split(speedScale = 1) {
+  /** Devuelve las esferas hijas (2, 3 si es "triple", o [] si es S). */
+  split(speedScale = 1, rng = Math.random) {
     if (this.size <= 0) return [];
     const childSize = this.size - 1;
     const base = Math.max(this.speed * 1.04, BASE_BALL_SPEED * 0.72) * speedScale;
     const speed = Math.min(base + 26, 980);
+    const childType = this.type === 'triple' || this.type === 'armored' ? 'normal' : this.type;
+    const dirs = this.type === 'triple' ? [-1, 0, 1] : [-1, 1];
     const out = [];
-    for (const dir of [-1, 1]) {
-      const angle = (-Math.PI / 2) + dir * (0.62 + Math.random() * 0.16);
+    for (const dir of dirs) {
+      const spread = dirs.length === 3 ? 0.72 : 0.62 + rng() * 0.16;
+      const angle = (-Math.PI / 2) + dir * spread;
       out.push(new Ball({
         x: this.x + dir * this.r * 0.35,
         y: this.y,
         size: childSize,
-        type: this.type,
+        type: childType,
         vx: Math.cos(angle) * speed + this.vx * 0.12,
         vy: Math.sin(angle) * speed,
       }));

@@ -11,6 +11,7 @@ import {
 import { Ball, Harpoon, PowerUp, FloatingText, spawnBurst } from './entities.js';
 import { getLevel, levelNumberFor, loopFor } from './levels.js';
 import { loadHighScore, saveHighScore } from './storage.js';
+import { buzz } from './haptics.js';
 
 const BALL_TINT = {
   neon: ['#a06cff', '#2de2e6', '#ff9f1c', '#ff2e88'],
@@ -385,6 +386,7 @@ export class Game {
       size: 14 + ball.size * 2.5,
     }));
     this.audio.playSfx('pop', { size: ball.size });
+    buzz(8 + ball.size * 4);
     this.shake = Math.min(12, this.shake + 1.5 + ball.size * 0.7);
 
     const children = ball.split();
@@ -429,6 +431,7 @@ export class Game {
 
   collectPowerUp(p) {
     p.dead = true;
+    buzz(16);
     const col = POWERUP_TINT[p.kind] || '#fff';
     spawnBurst(this.particles, p.x, p.y, col, 12, 220, 2.6);
     switch (p.kind) {
@@ -519,6 +522,7 @@ export class Game {
 
     this.lives--;
     this.audio.playSfx('hurt');
+    buzz([60, 40, 80]);
     spawnBurst(this.particles, this.player.x, this.player.y + 16, '#ff5e5b', 20, 340, 3.4);
     this.player.invuln = 2.2;
     this._pushBallsAway();
@@ -553,6 +557,7 @@ export class Game {
     this.state = 'levelComplete';
     this.audio.stopMusic();
     this.audio.playSfx('levelclear');
+    buzz([20, 30, 20, 30, 60]);
     saveHighScore(this.highScore);
     this.onEvent('levelComplete', {
       level: levelNumberFor(this.levelIndex),
@@ -567,6 +572,7 @@ export class Game {
     this.state = 'gameOver';
     this.audio.stopMusic();
     this.audio.playSfx('gameover');
+    buzz(200);
     const isRecord = this.score > 0 && this.score >= this.highScore;
     saveHighScore(this.highScore);
     this.onEvent('gameOver', {

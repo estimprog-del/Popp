@@ -1,13 +1,15 @@
 {
   "name": "popp-arcade",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Popp! · Arcade web de esferas con estética retro/neón, PWA y audio procedural.",
   "scripts": {
     "start": "node tools/serve.mjs",
     "serve": "node tools/serve.mjs",
-    "icons": "node tools/generate-icons.mjs"
+    "icons": "node tools/generate-icons.mjs",
+    "config": "node tools/build-config.mjs",
+    "test": "node --test"
   },
   "author": "estimprog",
   "license": "MIT",

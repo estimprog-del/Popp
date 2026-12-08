@@ -5,6 +5,9 @@ node_modules/
 .playwright-mcp/
 *.log
 
+# Variables de entorno locales (el ID público se inyecta en js/ads-config.js)
+.env
+
 # Sistema
 .DS_Store
 Thumbs.db

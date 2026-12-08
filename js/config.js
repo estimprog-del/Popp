@@ -70,3 +70,30 @@ export const WEAPONS = {
 export const COMBO_WINDOW = 2.6;
 export const COMBO_MAX_MULT = 9;
 export const LEVEL_TIME_TARGET = 100; // segundos para bonus de tiempo
+
+/** Skins del cañón. body/accent null = paleta del tema. */
+export const SKINS = [
+  { id: 'classic', name: 'Clásico', price: 0, body: null, accent: null },
+  { id: 'gold', name: 'Oro arcade', price: 30, body: '#ffd166', accent: '#ff8c42' },
+  { id: 'candy', name: 'Chicle', price: 50, body: '#ff8fc7', accent: '#7df9ff' },
+  { id: 'toxic', name: 'Tóxico', price: 70, body: '#a3ff6b', accent: '#2de2e6' },
+];
+
+/** Estelas del jugador. */
+export const TRAILS = [
+  { id: 'none', name: 'Sin estela', price: 0 },
+  { id: 'spark', name: 'Chispas', price: 25 },
+  { id: 'neon', name: 'Neón', price: 45 },
+];
+
+/** Medallas al completar nivel según tiempo empleado (segundos). */
+export const MEDALS = [
+  { id: 'gold', maxTime: 45, bonus: 3000 },
+  { id: 'silver', maxTime: 70, bonus: 1500 },
+  { id: 'bronze', maxTime: 100, bonus: 500 },
+];
+
+export function medalForTime(seconds) {
+  return MEDALS.find((m) => seconds <= m.maxTime) || null;
+}
+

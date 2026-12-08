@@ -33,6 +33,12 @@
         </button>
       </header>
 
+      <button id="update-banner" class="update-banner hidden" type="button">
+        <span class="update-dot" aria-hidden="true"></span>
+        <span data-i18n="update.available">Nueva versión disponible</span>
+        <strong data-i18n="update.action">Actualizar</strong>
+      </button>
+
       <main class="home-content">
         <div class="hero">
           <h1 class="logo" aria-label="Popp!">Popp<span class="logo-bang">!</span></h1>
@@ -389,21 +395,19 @@
 
   <!--
     ================== GOOGLE ADSENSE ==================
-    Este proyecto incluye un cargador condicionado al consentimiento (RGPD):
-    si defines tu ID de cliente, el script SOLO se inyecta cuando el usuario
-    acepta publicidad (js/ui.js → _syncAds). Descomenta esta línea:
+    Guarda tu ID en .env (no se sube a Git) y ejecuta:  npm run config
+    Eso genera js/ads-config.js. El cargador de js/ui.js (_syncAds) SOLO
+    inyecta el script de AdSense si el usuario acepta publicidad.
 
+    Alternativa manual:
     <script>window.POPP_ADSENSE_CLIENT = 'ca-pub-XXXXXXXXXXXXXXXX';</script>
-
-    Alternativa manual (cárgalo tú mismo solo tras el consentimiento):
-
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
 
     Los contenedores .ad-slot ya reservan espacio (320x50 / 728x90) para evitar CLS.
     NUNCA se muestran anuncios durante el gameplay: solo en inicio, game over y resumen de nivel.
     =====================================================
   -->
 
+  <script src="./js/ads-config.js"></script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
